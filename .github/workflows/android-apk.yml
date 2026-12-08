@@ -28,6 +28,7 @@ jobs:
           mkdir -p android/app/src/main/assets/www
           cp -R web/. android/app/src/main/assets/www/
           cp -R output/. android/app/src/main/assets/www/
+          cp -R output/. android/app/src/main/assets/www/
       - name: Build debug APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
