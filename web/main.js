@@ -17,6 +17,7 @@ import { upgradeSkin, upgradeHair, upgradeCornea, setSkinParams, hairUniforms, c
 import { createClothing } from './clothing.js';
 import { createClothRuntime } from './cloth/runtime.js';
 import { createExporter } from './export/exporter.js';
+import { createMobileControls } from './mobile-controls.js';
 
 window.__booted = true;
 const params = new URLSearchParams(location.search);
@@ -138,7 +139,7 @@ const DEFAULT_TOGGLES = {
 const DEFAULT_BODY = defaultValues();
 const values = { ...DEFAULT_TINTS, ...DEFAULT_TOGGLES, hair: null, ...DEFAULT_BODY };
 if (params.has('sex') && genderOfSex(params.get('sex')) !== null) values.gender = genderOfSex(params.get('sex'));
-let body = null, joints = null, animator = null, humanoid = null, parts = [], cloth = null, idleVary = null;
+let body = null, joints = null, animator = null, humanoid = null, parts = [], cloth = null, idleVary = null, mobileControls = null;
 const eyeLife = createEyeLife({ blink: values.blink });
 const colliders = new Map();                   // hair mesh -> createHairCollider()
 const bodyValues = () => Object.fromEntries(SLIDERS.map(s => [s.id, values[s.id]]));
@@ -282,6 +283,7 @@ loader.load('./base_body.glb', async g => {
     animator = null; humanoid = null;
     setStatus(`${statusEl.textContent ? statusEl.textContent + '\n' : ''}${t('animError')} ${e?.message || e}`, true);
   }
+  if (animator) mobileControls = createMobileControls({ THREE, animator, root: humanoid.root, camera: cam, controls: ctl });
   await initHair();
   initCloth(await collidersReady);
   // ?outfit=tshirt,jeans (ids from clothing.json; the default underwear of the sex is added unless the list has an
@@ -779,6 +781,7 @@ window.__breast.reset = () => breast.reset();
 function tick(dt) {
   if (animator && values.idleVary) idleVary?.update(dt, animator);
   animator?.update(dt);
+  mobileControls?.update(dt);
   if (body) {
     scene.updateMatrixWorld();                  // bones after the animator: gaze frame + hair capsules + cloth
     if (holdWeights) for (const m of parts) applyMorphWeights(m, holdWeights);
