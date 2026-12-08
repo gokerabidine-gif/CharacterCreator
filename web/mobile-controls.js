@@ -61,7 +61,7 @@ export function createMobileControls({ THREE, animator, root, camera, controls }
   zone.addEventListener('pointermove', e => { if (e.pointerId === pointerId) setStick(e); });
   zone.addEventListener('pointerup', e => { if (e.pointerId === pointerId) releaseStick(); });
   zone.addEventListener('pointercancel', releaseStick);
-  runButton.addEventListener('pointerdown', e => { input.run = true; runButton.classList.add('active'); e.preventDefault(); });
+  runButton.addEventListener('pointerdown', e => { input.run = true; runButton.setPointerCapture(e.pointerId); runButton.classList.add('active'); e.preventDefault(); });
   const stopRun = () => { input.run = false; runButton.classList.remove('active'); };
   runButton.addEventListener('pointerup', stopRun);
   runButton.addEventListener('pointercancel', stopRun);
@@ -103,7 +103,7 @@ export function createMobileControls({ THREE, animator, root, camera, controls }
       const speed = st.rootSpeed > 0.05 ? st.rootSpeed : (clip === 'run' ? 3.2 : 1.25);
       offset.addScaledVector(move, speed * Math.min(Math.max(dt, 0), 0.05));
       root.rotation.y = yaw;
-    } else if (!st.oneShot && activeClip !== 'idle') {
+    } else if (!st.oneShot && (activeClip !== 'idle' || st.clip !== 'idle')) {
       activeClip = 'idle'; animator.play('idle', { fade: 0.2 });
     }
     // The animator writes the pose's local root offset each frame. Apply world travel afterwards,
