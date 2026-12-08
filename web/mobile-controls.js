@@ -81,7 +81,7 @@ export function createMobileControls({ THREE, animator, root, camera, controls }
     const st = animator.state();
     if (moving && !st.oneShot) {
       const camForward = camera.getWorldDirection(forward);
-      camForward.y = 0; camForward.normalize();
+      camForward.y = 0; camForward.normalize().negate();
       right.set(camForward.z, 0, -camForward.x).normalize();
       move.set(0, 0, 0)
         .addScaledVector(right, input.x)
